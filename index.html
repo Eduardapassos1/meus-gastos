@@ -381,7 +381,9 @@ async function pull(){
 async function putTx(arr){arr.forEach(t=>{const i=TX.findIndex(x=>x.id===t.id);i<0?TX.push(t):TX[i]=t});lput();render();schedPush();return true}
 async function delTx(ids){TX=TX.filter(t=>!ids.includes(t.id));lput();render();schedPush()}
 let ct;function saveCfg(){clearTimeout(ct);ct=setTimeout(()=>{lput();schedPush()},700)}
-function connect(){const o=lget();TX=o.tx;CFG={budgets:{},...o.cfg};mode="local";showStatus();render();
+function connect(){
+  try{const m=location.hash.match(/^#conectar=(.+)$/);if(m){const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(/^https:\/\/script\.google\.com\//.test(c.u)){SY.url=c.u;SY.key=c.k||"";SY.err=false;sput();setTimeout(async()=>{toast("Planilha conectada!");await pull();push(false)},600)}history.replaceState(null,"",location.pathname)}}catch(e){}
+  const o=lget();TX=o.tx;CFG={budgets:{},...o.cfg};mode="local";showStatus();render();
   try{navigator.storage?.persist?.()}catch(e){}
   if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});}
 
